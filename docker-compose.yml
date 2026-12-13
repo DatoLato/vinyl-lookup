@@ -1,0 +1,32 @@
+services:
+  server:
+    build: .
+    container_name: vinyl-lookup
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DISCOGS_TOKEN: ${DISCOGS_TOKEN}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Слой для будущей CRM на Java — раскомментируйте, когда начнёте её:
+  #
+  # postgres:
+  #   image: postgres:16-alpine
+  #   container_name: vinyl-postgres
+  #   environment:
+  #     POSTGRES_USER: vinyl
+  #     POSTGRES_PASSWORD: vinyl
+  #     POSTGRES_DB: vinyl_catalog
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - pgdata:/var/lib/postgresql/data
+  #
+  # volumes:
+  #   pgdata:
