@@ -165,6 +165,7 @@ type ReleaseDetail struct {
 	Artists     []string
 	Labels      []LabelInfo
 	Tracks      []Track
+	Formats     []FormatInfo
 	CoverURL    string
 	ResourceURL string
 }
@@ -217,6 +218,12 @@ type releaseDetailJSON struct {
 	Artists []struct {
 		Name string `json:"name"`
 	} `json:"artists"`
+	Formats []struct {
+		Name         string   `json:"name"`
+		Qty          string   `json:"qty"`
+		Text         string   `json:"text"`
+		Descriptions []string `json:"descriptions"`
+	} `json:"formats"`
 	Tracklist []struct {
 		Position string `json:"position"`
 		Title    string `json:"title"`
@@ -239,6 +246,9 @@ func (r releaseDetailJSON) toDetail() *ReleaseDetail {
 	}
 	for _, l := range r.Labels {
 		d.Labels = append(d.Labels, LabelInfo{Label: l.Name, CatalogNumber: l.Catno})
+	}
+	for _, f := range r.Formats {
+		d.Formats = append(d.Formats, FormatInfo{Name: f.Name, Qty: f.Qty, Text: f.Text, Descriptions: f.Descriptions})
 	}
 	for _, t := range r.Tracklist {
 		d.Tracks = append(d.Tracks, Track{Position: t.Position, Title: t.Title, Duration: t.Duration})

@@ -14,7 +14,7 @@ import (
 
 const searchJSON = `{"pagination":{"items":1},"results":[{"id":16144133,"type":"release","title":"Toto - Toto IV","country":"US","year":"2020","label":["Columbia"],"catno":"19075801121","thumb":"https://i.discogs.com/thumb.jpg","cover_image":"https://i.discogs.com/cover.jpg","resource_url":"https://api.discogs.com/releases/16144133"}]}`
 
-const detailJSON = `{"id":16144133,"title":"Toto IV","year":2020,"artists":[{"name":"Toto"}],"labels":[{"name":"Columbia","catno":"19075801121"}],"tracklist":[{"position":"A1","title":"Rosanna","duration":"4:15"}]}`
+const detailJSON = `{"id":16144133,"title":"Toto IV","year":2020,"artists":[{"name":"Toto"}],"labels":[{"name":"Columbia","catno":"19075801121"}],"tracklist":[{"position":"A1","title":"Rosanna","duration":"4:15"}],"formats":[{"name":"Vinyl","qty":"1","text":"Red","descriptions":["LP","Album","Reissue","Red"]}]}`
 
 func newAPI(t *testing.T, searchBody string) (*API, *http.ServeMux) {
 	t.Helper()
@@ -65,6 +65,9 @@ func TestLookup200(t *testing.T) {
 	}
 	if rel["cover_url"] != "https://i.discogs.com/cover.jpg" {
 		t.Errorf("cover_url: %v", rel["cover_url"])
+	}
+	if rel["color"] != "Red" {
+		t.Errorf("color: %v", rel["color"])
 	}
 	tracks, _ := rel["tracks"].([]any)
 	if len(tracks) != 1 {

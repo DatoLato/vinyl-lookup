@@ -30,6 +30,7 @@ type Release struct {
 	Year          string  `json:"year,omitempty"`
 	Country       string  `json:"country,omitempty"`
 	Format        string  `json:"format,omitempty"`
+	Color         string  `json:"color,omitempty"`
 	Label         string  `json:"label,omitempty"`
 	CatalogNumber string  `json:"catalog_number,omitempty"`
 	CoverURL      string  `json:"cover_url,omitempty"`
@@ -79,6 +80,7 @@ func (s *LookupService) Lookup(ctx context.Context, rawBarcode string, withTrack
 		CoverURL:      first.CoverURL,
 		CoverThumbURL: first.Thumb,
 	}
+	var formats []discogs.FormatInfo
 	if withTracks {
 		full, err := s.dg.GetRelease(ctx, first.ID)
 		if err != nil && !errors.Is(err, discogs.ErrNotFound) {
@@ -88,8 +90,14 @@ func (s *LookupService) Lookup(ctx context.Context, rawBarcode string, withTrack
 			for _, t := range full.Tracks {
 				out.Tracks = append(out.Tracks, Track{Position: t.Position, Title: t.Title, Duration: t.Duration})
 			}
+			formats = full.Formats
+			// Поиск иногда отдаёт формат пустым — собираем из полного релиза.
+			if out.Format == "" {
+				out.Format = formatFromDetail(full.Formats)
+			}
 		}
 	}
+	out.Color = collectColors(first.Format, formats)
 	return LookupResult{Barcode: bc, Release: out}, nil
 }
 

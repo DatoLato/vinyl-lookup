@@ -42,6 +42,7 @@ Go-сервис поиска пластинок по штрих-коду в Disc
         "year": "2020",
         "country": "US",
         "format": "Vinyl, LP, Album, Reissue",
+        "color": "Red",
         "label": "Columbia",
         "catalog_number": "19075801121",
         "cover_url": "https://i.discogs.com/cover.jpg",

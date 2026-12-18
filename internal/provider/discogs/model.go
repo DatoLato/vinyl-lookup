@@ -8,6 +8,15 @@ type LabelInfo struct {
 	CatalogNumber string
 }
 
+// FormatInfo — формат носителя из полного релиза. Цвет винила Discogs
+// держит внутри описаний формата ("Red", "Coke Bottle Clear", "Blue Marble").
+type FormatInfo struct {
+	Name         string
+	Qty          string
+	Text         string
+	Descriptions []string
+}
+
 // Track — трек релиза.
 type Track struct {
 	Position string

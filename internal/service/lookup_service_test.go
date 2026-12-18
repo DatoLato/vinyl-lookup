@@ -13,7 +13,7 @@ import (
 
 const searchJSON = `{"pagination":{"items":1},"results":[{"id":16144133,"type":"release","title":"Toto - Toto IV","country":"US","year":"2020","label":["Columbia"],"catno":"19075801121","format":["Vinyl","LP","Album","Reissue"],"thumb":"https://i.discogs.com/thumb.jpg","cover_image":"https://i.discogs.com/cover.jpg","resource_url":"https://api.discogs.com/releases/16144133"}]}`
 
-const detailJSON = `{"id":16144133,"title":"Toto IV","year":2020,"country":"US","labels":[{"name":"Columbia","catno":"19075801121"}],"artists":[{"name":"Toto"}],"tracklist":[{"position":"A1","title":"Rosanna","duration":"4:15"},{"position":"A2","title":"Make Believe","duration":"3:58"}],"images":[{"uri":"https://i.discogs.com/full.jpg","type":"primary"}]}`
+const detailJSON = `{"id":16144133,"title":"Toto IV","year":2020,"country":"US","labels":[{"name":"Columbia","catno":"19075801121"}],"artists":[{"name":"Toto"}],"tracklist":[{"position":"A1","title":"Rosanna","duration":"4:15"},{"position":"A2","title":"Make Believe","duration":"3:58"}],"images":[{"uri":"https://i.discogs.com/full.jpg","type":"primary"}],"formats":[{"name":"Vinyl","qty":"1","text":"Red","descriptions":["LP","Album","Reissue","Red"]}]}`
 
 func newService(t *testing.T, searchBody string) (*LookupService, *[]string) {
 	t.Helper()
@@ -51,6 +51,36 @@ func TestLookupHappyPath(t *testing.T) {
 	}
 	if len(res.Release.Tracks) != 2 || res.Release.Tracks[0].Position != "A1" {
 		t.Errorf("tracks: %+v", res.Release.Tracks)
+	}
+	if res.Release.Color != "Red" {
+		t.Errorf("color: %q", res.Release.Color)
+	}
+}
+
+const searchNoFormatJSON = `{"pagination":{"items":1},"results":[{"id":16144133,"type":"release","title":"Toto - Toto IV","country":"US","year":"2020","thumb":"https://i.discogs.com/thumb.jpg","cover_image":"https://i.discogs.com/cover.jpg","resource_url":"https://api.discogs.com/releases/16144133"}]}`
+
+const detailNoColorJSON = `{"id":16144133,"title":"Toto IV","year":2020,"country":"US","tracklist":[],"images":[],"formats":[{"name":"Vinyl","qty":"1","descriptions":["LP","Album","Reissue"]}]}`
+
+func TestFormatFallbackFromDetail(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/releases/") {
+			w.Write([]byte(detailNoColorJSON))
+			return
+		}
+		w.Write([]byte(searchNoFormatJSON))
+	}))
+	t.Cleanup(srv.Close)
+	dg := discogs.NewClient("tok", discogs.WithBaseURL(srv.URL), discogs.WithLimiter(discogs.NewLimiter(time.Millisecond)))
+	s := NewLookupService(dg)
+	res, err := s.Lookup(context.Background(), "19075801121", true)
+	if err != nil {
+		t.Fatalf("Lookup: %v", err)
+	}
+	if res.Release == nil || res.Release.Format != "Vinyl, LP, Album, Reissue" {
+		t.Fatalf("format fallback: %+v", res.Release)
+	}
+	if res.Release.Color != "" {
+		t.Fatalf("color должен быть пуст: %q", res.Release.Color)
 	}
 }
 

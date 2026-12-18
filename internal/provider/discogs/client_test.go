@@ -39,6 +39,7 @@ const detailJSON = `{
     {"position": "A2", "title": "Make Believe", "duration": "3:58"}
   ],
   "images": [{"uri": "https://i.discogs.com/full.jpg", "type": "primary"}],
+  "formats": [{"name": "Vinyl", "qty": "1", "text": "Red", "descriptions": ["LP", "Album", "Red"]}],
   "resource_url": "https://api.discogs.com/releases/1144986"
 }`
 
@@ -100,6 +101,9 @@ func TestGetRelease(t *testing.T) {
 	}
 	if d.CoverURL != "https://i.discogs.com/full.jpg" {
 		t.Errorf("cover: %q", d.CoverURL)
+	}
+	if len(d.Formats) != 1 || d.Formats[0].Text != "Red" || d.Formats[0].Qty != "1" {
+		t.Errorf("formats: %+v", d.Formats)
 	}
 }
 
